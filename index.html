@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>PX Cal — Position Size Calculator</title>
+<meta name="description" content="Risk-based position sizing calculator. Enter your risk amount and stop loss to get shares and notional position size.">
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+
+<!-- iOS home screen -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PX Cal">
+<meta name="format-detection" content="telephone=no">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="13" width="3.4" height="7" rx="1.7" fill="currentColor" opacity=".65"/>
+          <rect x="10.3" y="9" width="3.4" height="11" rx="1.7" fill="currentColor" opacity=".85"/>
+          <rect x="16.6" y="4.5" width="3.4" height="15.5" rx="1.7" fill="currentColor"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1>Position Size</h1>
+        <p>Risk-based calculator</p>
+      </div>
+    </div>
+    <span class="brand-badge">PX&nbsp;CAL</span>
+  </header>
+
+  <div class="install-tip" id="installTip" hidden>
+    <span class="install-tip__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 15.5V4"/>
+        <path d="M8.5 7.5 12 4l3.5 3.5"/>
+        <path d="M5 12.5v5.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.5"/>
+      </svg>
+    </span>
+    <p class="install-tip__text">
+      <strong>Install for full-screen use.</strong>
+      Tap <span class="nowrap">Share</span>, then <span class="nowrap">“Add to Home Screen”</span>.
+    </p>
+    <button type="button" class="install-tip__close" id="installTipClose" aria-label="Dismiss install tip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6 6 18"/>
+      </svg>
+    </button>
+  </div>
+
+  <main class="bento">
+
+    <!-- Risk amount -->
+    <section class="card hero">
+      <div class="card-head">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <circle cx="12" cy="12" r="8.75"/>
+            <circle cx="12" cy="12" r="3.9"/>
+            <path d="M12 3.25v2.2M12 18.55v2.2M3.25 12h2.2M18.55 12h2.2"/>
+          </svg>
+        </span>
+        <label class="card-title" for="risk">Risk amount</label>
+      </div>
+      <div class="field field--hero">
+        <span class="affix" aria-hidden="true">$</span>
+        <input id="risk" class="input input--hero" type="text" inputmode="decimal"
+               autocomplete="off" autocapitalize="off" spellcheck="false"
+               enterkeyhint="next" placeholder="0.00"
+               aria-describedby="riskHint"
+               data-error="Enter a number, like 250">
+      </div>
+      <p class="hint" id="riskHint">Most you're willing to lose on this trade</p>
+    </section>
+
+    <!-- Stop loss in dollars -->
+    <section class="card sl-card" data-sl="dollar" aria-labelledby="slDollarTitle">
+      <div class="card-head">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.75v18.5"/>
+            <path d="M16.4 6.3c-.9-.95-2.4-1.55-4.15-1.55-2.25 0-3.9 1.15-3.9 2.95 0 1.95 1.65 2.5 4 3.05 2.65.6 4.25 1.25 4.25 3.25 0 1.95-1.8 3.2-4.35 3.2-1.95 0-3.5-.7-4.45-1.75"/>
+          </svg>
+        </span>
+        <label class="card-title" for="dollarSl" id="slDollarTitle">Stop loss</label>
+        <span class="mode-dot" aria-hidden="true"></span>
+      </div>
+      <div class="field">
+        <span class="affix" aria-hidden="true">$</span>
+        <input id="dollarSl" class="input" type="text" inputmode="decimal"
+               autocomplete="off" autocapitalize="off" spellcheck="false"
+               enterkeyhint="next" placeholder="0.00"
+               aria-describedby="dollarHint"
+               data-error="Enter a number, like 12.50">
+      </div>
+      <p class="hint" id="dollarHint">Dollar risk per share</p>
+    </section>
+
+    <!-- Stop loss in percent -->
+    <section class="card sl-card" data-sl="pct" aria-labelledby="slPctTitle">
+      <div class="card-head">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M19 5 5 19"/>
+            <circle cx="7.5" cy="7.5" r="2.6"/>
+            <circle cx="16.5" cy="16.5" r="2.6"/>
+          </svg>
+        </span>
+        <label class="card-title" for="pctSl" id="slPctTitle">Stop loss</label>
+        <span class="mode-dot" aria-hidden="true"></span>
+      </div>
+      <div class="field">
+        <input id="pctSl" class="input input--right" type="text" inputmode="decimal"
+               autocomplete="off" autocapitalize="off" spellcheck="false"
+               enterkeyhint="done" placeholder="0.00"
+               aria-describedby="pctHint"
+               data-error="Enter a number, like 2.5">
+        <span class="affix" aria-hidden="true">%</span>
+      </div>
+      <p class="hint" id="pctHint">Percent from entry</p>
+    </section>
+
+    <!-- Shares result -->
+    <section class="card result" aria-labelledby="sharesTitle">
+      <div class="card-head">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M4 9h16M4 15h16M10.3 3.5 8.4 20.5M15.6 3.5l-1.9 17"/>
+          </svg>
+        </span>
+        <h2 class="card-title" id="sharesTitle">Shares</h2>
+      </div>
+      <p class="result-value is-empty" id="sharesValue" data-size="lg" aria-live="polite">—</p>
+      <p class="hint">Risk ÷ dollar stop</p>
+    </section>
+
+    <!-- Position size result -->
+    <section class="card result" aria-labelledby="positionTitle">
+      <div class="card-head">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3.2 20.4 7.6 12 12 3.6 7.6 12 3.2Z"/>
+            <path d="M3.6 12 12 16.4l8.4-4.4"/>
+            <path d="M3.6 16.4 12 20.8l8.4-4.4"/>
+          </svg>
+        </span>
+        <h2 class="card-title" id="positionTitle">Position</h2>
+      </div>
+      <p class="result-value is-empty" id="positionValue" data-size="lg" aria-live="polite">—</p>
+      <p class="hint">Risk ÷ % stop</p>
+    </section>
+
+    <!-- Risk tiers -->
+    <section class="card tiers" aria-labelledby="tiersTitle">
+      <div class="card-head">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M4.5 20V12M9.5 20V8M14.5 20v-5.5M19.5 20V4.5"/>
+            <path d="M3 20.5h18"/>
+          </svg>
+        </span>
+        <h2 class="card-title" id="tiersTitle">Position size by risk</h2>
+        <span class="card-tag">1–5%</span>
+      </div>
+      <ul class="tier-list" id="tierList">
+        <li class="tier-row"><span class="tier-pct">1%</span><span class="tier-bar"><i style="--w:20%"></i></span><span class="tier-val is-empty">—</span></li>
+        <li class="tier-row"><span class="tier-pct">2%</span><span class="tier-bar"><i style="--w:40%"></i></span><span class="tier-val is-empty">—</span></li>
+        <li class="tier-row"><span class="tier-pct">3%</span><span class="tier-bar"><i style="--w:60%"></i></span><span class="tier-val is-empty">—</span></li>
+        <li class="tier-row"><span class="tier-pct">4%</span><span class="tier-bar"><i style="--w:80%"></i></span><span class="tier-val is-empty">—</span></li>
+        <li class="tier-row"><span class="tier-pct">5%</span><span class="tier-bar"><i style="--w:100%"></i></span><span class="tier-val is-empty">—</span></li>
+      </ul>
+    </section>
+
+  </main>
+
+  <button type="button" class="btn-reset" id="resetBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 7h16"/>
+      <path d="M9.2 7V5.6c0-.9.7-1.6 1.6-1.6h2.4c.9 0 1.6.7 1.6 1.6V7"/>
+      <path d="m6.2 7 .9 12a2 2 0 0 0 2 1.9h5.8a2 2 0 0 0 2-1.9l.9-12"/>
+    </svg>
+    <span class="btn-reset__label">Clear stop loss</span>
+  </button>
+
+  <footer class="app-foot">
+    <p>Values stay on this device · Works offline once installed</p>
+  </footer>
+
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>
